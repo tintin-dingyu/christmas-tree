@@ -1,7 +1,7 @@
-# 星光里的圣诞来信
+# Galaxy Christmas Tree · 星河粒子圣诞树
 
-一份只读的互动圣诞贺卡。完整链接可以拆信、播放音乐、观看烟花。页面无上传入口，无需相机或登录。
+原作 [zwxll / galaxy-christmas-tree](https://github.com/zwxll/galaxy-christmas-tree)，作者抖音号 **Vvxxx1223**。本项目为个人节日祝福，使用作者的原版页面和交互，仅为专属链接设置个性化标题、祝福和署名。
 
-基于 [zwxll 的 Galaxy Christmas Tree](https://github.com/zwxll/galaxy-christmas-tree) 改编，原作者抖音号为 **Vvxxx1223**。感谢原作的星河粒子、烟花与音乐。请保留原作者署名与出处，未经授权不得抹除署名、倒卖或违规商用。
+基于原作者的版本 [565228b](https://github.com/zwxll/galaxy-christmas-tree/tree/565228bd3fbbb0c400382a4fe556195a56589963)。原版操作说明和版权声明见[原仓库](https://github.com/zwxll/galaxy-christmas-tree#readme)。请保留原作者署名和出处，未经授权请勿抹除署名、倒卖或违规商用。
 
-本仓库仅包含观看版的发布文件。相关许可与署名见 [CREDITS.txt](CREDITS.txt)。
+使用页面内的分享功能会调用原作配置的分享服务，生成海报前请确认选择的照片和祝福适合分享。直接转发已有的完整专属链接，无需另外上传或生成海报。
