@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; connect-src 'none'; form-action 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'sha256-PKZ8LrgHWlVGzKq8+nKZv2umk1yMYHoZiZwQU+1pzkQ='">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<title>圣诞树 · 本机照片备份</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 50% 0,#163c30,#071612 60%,#030b0b);color:#faf1dc;min-height:100vh;font-family:system-ui,"PingFang SC",sans-serif}
+main{width:min(92vw,670px);margin:auto;padding:clamp(28px,7vh,72px) 0 34px}
+header{text-align:center}
+header span{color:#ffde90;font-size:32px;text-shadow:0 0 18px #eeb34e82}
+h1{font:500 clamp(25px,5vw,34px)/1.5 "Songti SC",serif;letter-spacing:.12em;margin:12px 0}
+p{line-height:1.8;margin:14px 0;font-size:15px;color:#d7dfd5}
+#grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(25%,116px),1fr));gap:8px}
+img{width:100%;max-height:180px;aspect-ratio:1;border-radius:6px;object-fit:cover}
+button,a{border-radius:999px;padding:13px 26px;font:600 15px/1.45 system-ui;display:inline-block;color:#153528;background:#ffdfa1;cursor:pointer;border:none;text-decoration:none}
+button:disabled{opacity:.55;cursor:progress}
+[hidden]{display:none!important}
+footer{margin:22px 0 0;text-align:center}
+#status{color:#ffe2ac;min-height:1.6em;overflow-wrap:anywhere;font-size:14px}
+</style>
+</head>
+<body>
+<main>
+<header><span aria-hidden="true">✧</span><h1>圣诞树照片备份</h1></header>
+<p>在上传照片的浏览器中打开此页。你可以检查照片的数量和顺序，再把它们保存为一个加密文件。照片只在本机处理，网页不会上传或删除照片。</p>
+<section id="grid" aria-label="本机照片预览"></section>
+<footer>
+<p id="status" role="status">正在核对专属链接…</p>
+<button id="read" type="button" hidden>读取这台设备上的圣诞树照片</button>
+<a id="save" hidden>保存加密相册</a>
+<p>请妥善保管完整的专属链接。备份文件需要配套的链接才能打开。</p>
+</footer>
+</main>
+<script>// A single authenticated file holds the original normalized JPEGs in their display order.
+// Layout before encryption: one count byte, then [4-byte big-endian size, JPEG] per photo.
+const text = new TextEncoder();
+const albumType = text.encode('galaxy-tree/private-album/v1');
+const PHOTO_LIMIT = 25;
+const ALBUM_LIMIT = 24 * 1024 * 1024;
+
+async function albumKey(fragment) {
+  const hex = fragment.replace(/^#/, '').split(/[?&]/)[0];
+  if (!/^[a-f0-9]{64}$/i.test(hex)) throw new Error('请使用完整的专属链接');
+  const raw = Uint8Array.from(hex.match(/../g), x => parseInt(x,16));
+  const master = await crypto.subtle.importKey('raw',raw,'HKDF',false,['deriveKey']);
+  return crypto.subtle.deriveKey(
+    {name:'HKDF',hash:'SHA-256',salt:text.encode('galaxy-tree/letter'),info:albumType},
+    master,{name:'AES-GCM',length:256},false,['encrypt','decrypt']
+  );
+}
+
+async function sealBytes(key, bytes, purpose=albumType) {
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const encrypted = await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:purpose},key,bytes);
+  const out = new Uint8Array(12 + encrypted.byteLength);
+  out.set(iv);
+  out.set(new Uint8Array(encrypted),12);
+  return out;
+}
+
+async function unsealBytes(key, bytes, purpose=albumType) {
+  if (bytes.byteLength < 29 || bytes.byteLength > ALBUM_LIMIT) throw new Error('相册文件大小异常');
+  const iv = bytes.subarray(0,12);
+  return new Uint8Array(await crypto.subtle.decrypt(
+    {name:'AES-GCM',iv,additionalData:purpose},key,bytes.subarray(12)
+  ));
+}
+
+function jpeg(bytes) {
+  if (bytes.length < 20 || bytes[0]!==255 || bytes[1]!==216 || bytes[2]!==255 ||
+      bytes[bytes.length-2]!==255 || bytes[bytes.length-1]!==217) throw new Error('无法读取照片');
+  return bytes;
+}
+
+function packPhotos(list) {
+  if (list.length < 1 || list.length > PHOTO_LIMIT) throw new Error('每份相册需要 1 至 25 张照片');
+  const pieces = list.map(({dataUrl})=>{
+    if (!dataUrl.startsWith('data:image/jpeg;base64,')) throw new Error('照片格式不符');
+    return jpeg(Uint8Array.from(atob(dataUrl.slice(23)),x=>x.charCodeAt(0)));
+  });
+  const size = pieces.reduce((n,b)=>n+4+b.length,1);
+  if (size + 28 > ALBUM_LIMIT) throw new Error('相册超过大小限制');
+  const plain = new Uint8Array(size);
+  const view = new DataView(plain.buffer);
+  plain[0] = pieces.length;
+  let offset = 1;
+  for(const bytes of pieces){
+    view.setUint32(offset,bytes.length);
+    plain.set(bytes,offset+4);
+    offset+=4+bytes.length;
+  }
+  return plain;
+}
+
+function asURL(data) {
+  const slices = [];
+  for(let i=0;i<data.length;i+=8192) slices.push(String.fromCharCode(...data.subarray(i,i+8192)));
+  return 'data:image/jpeg;base64,'+btoa(slices.join(''));
+}
+
+function unpackPhotos(plain, count) {
+  if (plain[0] !== count || !Number.isInteger(count) || count<1 || count>PHOTO_LIMIT) {
+    throw new Error('相册内照片数量不符');
+  }
+  const view = new DataView(plain.buffer,plain.byteOffset,plain.byteLength);
+  const items = [];
+  let offset=1;
+  for (let i=0;i<count;i++){
+    const size=view.getUint32(offset);
+    offset+=4;
+    if (offset+size>plain.length) throw new Error('照片数据不完整');
+    items.push({id:'letter-photo-'+i,dataUrl:asURL(jpeg(plain.subarray(offset,offset+size)))});
+    offset+=size;
+  }
+  if (offset!==plain.length) throw new Error('相册格式不符');
+  return items;
+}
+
+async function albumId(data) {
+  const hash = new Uint8Array(await crypto.subtle.digest('SHA-256',data));
+  return Array.from(hash,x=>x.toString(16).padStart(2,'0')).join('');
+}
+
+// No network, no third-party code, and never write to the user's photo database.
+(async () => {
+  const status = document.getElementById('status');
+  const grid = document.getElementById('grid');
+  const readButton = document.getElementById('read');
+  const saveButton = document.getElementById('save');
+  if (window.top !== window.self) return;
+  let key;
+  try {
+    key = await albumKey(location.hash);
+    await unsealBytes(key,Uint8Array.from(atob('IgwavVFBNMrcPEx2NCt+q3AHOaj+KCC95RzwPl4O9q9cqg=='),c=>c.charCodeAt(0)),new TextEncoder().encode('local-backup-access'));
+  } catch {
+    status.textContent='请使用配套的完整备份链接打开此页。';
+    return;
+  }
+  function readPhotos(){
+    return new Promise((resolve,reject)=>{
+      const req=indexedDB.open('GalaxyTreePhotosDB');
+      req.onupgradeneeded=()=>req.transaction.abort();
+      req.onerror=()=>reject(new Error('这台设备上未找到圣诞树照片。'));
+      req.onsuccess=()=>{
+        const db=req.result;
+        try {
+          const tx=db.transaction('photos','readonly');
+          const photos=tx.objectStore('photos').getAll();
+          photos.onsuccess=()=>resolve(photos.result);
+          photos.onerror=()=>reject(new Error('读取照片失败。'));
+          tx.oncomplete=tx.onabort=()=>db.close();
+        }catch{
+          db.close();reject(new Error('本机的照片库格式不符。'));
+        }
+      };
+    });
+  }
+  status.textContent='尚未读取照片。';
+  readButton.hidden=false;
+  readButton.addEventListener('click',async()=>{
+    readButton.disabled=true;
+    status.textContent='正在读取本机照片…';
+    try {
+      const records=await readPhotos();
+      if(!records.length)throw new Error('当前浏览器还没有圣诞树照片。');
+      const plain=packPhotos(records);
+      const sealed=await sealBytes(key,plain);
+      const checked=unpackPhotos(await unsealBytes(key,sealed),records.length);
+      if(checked.some((p,i)=>p.dataUrl!==records[i].dataUrl))throw new Error('相册校验失败。');
+      const hash=await albumId(sealed);
+      grid.replaceChildren(...checked.map(({dataUrl},index)=>{
+        const img=document.createElement('img');
+        img.src=dataUrl;
+        img.alt='第 '+(index+1)+' 张';
+        return img;
+      }));
+      const url=URL.createObjectURL(new Blob([sealed],{type:'application/octet-stream'}));
+      saveButton.href=url;
+      saveButton.download='album-'+hash.slice(0,16)+'.bin';
+      saveButton.textContent='保存加密相册（'+records.length+' 张）';
+      saveButton.hidden=false;
+      readButton.hidden=true;
+      status.textContent='已逐张核对 '+records.length+' 张照片，备份大小 '+(sealed.length/1048576).toFixed(2)+' MB。';
+    }catch(e){
+      readButton.disabled=false;
+      status.textContent=e.message||'未能生成备份，请重试。';
+    }
+  });
+})()
+</script>
+</body></html>
