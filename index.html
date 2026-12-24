@@ -16,8 +16,8 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/long-cang/index.css" />
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/great-vibes/index.css" />
   </noscript>
-  <script type="module" crossorigin src="./assets/index-94ca101381.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-DRDVhpP6.css">
+  <script type="module" crossorigin src="./assets/index-e1e9863a1b.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-C5tuRnGc.css">
 </head>
 <body class="intro-pending">
   <audio id="opening-music" src="./audio/united-road-7b4c5d47.mp3" autoplay loop preload="auto" playsinline hidden></audio>
@@ -51,6 +51,7 @@
     <button type="button" class="unseal-letter" aria-label="轻触拆信">
       <canvas class="mail-stars" aria-hidden="true"></canvas>
       <span class="winter-post">
+        <span class="mail-stage">
         <svg viewBox="0 0 480 312" class="winter-letter" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
           <defs>
             <linearGradient id="mail-gold" x2="0.96" y2="0.26">
@@ -68,6 +69,20 @@
               <stop stop-color="#3b6c58"/><stop offset=".14" stop-color="#305e50"/>
               <stop offset=".75" stop-color="#194539"/><stop offset="1" stop-color="#0a322a"/>
             </linearGradient>
+            <linearGradient id="mail-paper" x1=".1" y1="0" x2=".25" y2="1">
+              <stop stop-color="#fff9e2"/><stop offset=".38" stop-color="#f7e7be"/>
+              <stop offset=".72" stop-color="#e8cc90"/><stop offset="1" stop-color="#bc9555"/>
+            </linearGradient>
+            <linearGradient id="mail-rim" x2="0" y2="1">
+              <stop stop-color="#481a00" stop-opacity="0"/><stop offset="1" stop-color="#461801" stop-opacity=".22"/>
+            </linearGradient>
+            <clipPath id="mail-pocket" clipPathUnits="userSpaceOnUse">
+              <path d="M66 -106H414V54L254 170Q240 179 226 170L66 54Z"/>
+            </clipPath>
+            <clipPath id="mail-remainder" clipPathUnits="userSpaceOnUse">
+              <path class="mail-frontier" d="M-40 -148H520V340H-40Z"/>
+            </clipPath>
+            <path id="mail-ice" d="M0 0V-19M-6 -15L0 -10L6 -15M-4 -9L0 -5L4 -9M-1.6 -17.5L0 -20.5L1.6 -17.5" fill="none" stroke="#ab6b28" stroke-width="1.15" stroke-linecap="round"/>
             <radialGradient id="seal-wax" fx=".28" fy=".16" r=".84">
               <stop stop-color="#fb7651"/><stop offset=".19" stop-color="#c33623"/>
               <stop offset=".55" stop-color="#8e181a"/><stop offset=".83" stop-color="#690d13"/><stop offset="1" stop-color="#411216"/>
@@ -78,6 +93,7 @@
             <filter id="mail-grain" x="0" y="0" width="100%" height="100%">
               <feTurbulence type="fractalNoise" baseFrequency=".7" numOctaves="3" stitchTiles="stitch"/>
               <feColorMatrix type="saturate" values="0"/>
+              <feComposite in2="SourceAlpha" operator="in"/>
             </filter>
             <path id="mail-spark" d="M0 -8Q.9 -1 5 0Q.9 1 0 8Q-.9 1 -5 0Q-.9 -1 0 -8Z" fill="#fff0b0"/>
             <g id="mail-needle" fill="none" stroke-width="1.9" stroke-linecap="round">
@@ -95,6 +111,7 @@
             <path id="mail-corner" d="M0 23V10Q10 10 10 0H27M3 3L3 0H0V3H3M4 16Q13 14 16 4" stroke="#ebc680" stroke-width="1" fill="none"/>
           </defs>
           <g class="mail-float">
+           <g class="mail-art">
             <use href="#mail-pine" transform="translate(376 63) rotate(-19)"/>
             <use href="#mail-pine" transform="translate(92 246) rotate(165) scale(.94)"/>
             <rect x="66" y="51" width="348" height="210" rx="6" fill="url(#mail-body)" stroke="url(#mail-gold)" stroke-width="1.6"/>
@@ -122,6 +139,27 @@
               <use href="#mail-spark" transform="translate(311 85) scale(.55)"/>
               <path fill="#fcde97" d="M185 94a1.4 1.4 0 1 0 .1 0M295 94a1.4 1.4 0 1 0 .1 0M223 81a1.1 1.1 0 1 0 .1 0M257 81a1.1 1.1 0 1 0 .1 0"/>
             </g>
+            <g class="mail-inlay" clip-path="url(#mail-pocket)" opacity="0">
+              <g class="mail-paper">
+                <rect x="85" y="-8" width="310" height="202" rx="4" fill="#001814" opacity=".45"/>
+                <rect x="88" y="-13" width="304" height="205" rx="3" fill="url(#mail-paper)" stroke="#ffeaba" stroke-width="1.5"/>
+                <rect x="94" y="-7" width="292" height="191" rx="2" stroke="#b8863c" fill="none"/>
+                <path d="M100 160V8Q107 8 107 0H373Q373 8 380 8V160" stroke="#b98a40" fill="none" stroke-width=".8"/>
+                <rect x="90" y="-9" width="300" height="197" filter="url(#mail-grain)" opacity=".15" style="mix-blend-mode:multiply"/>
+                <g transform="translate(240 37)">
+                  <use href="#mail-ice"/><use href="#mail-ice" transform="rotate(60)"/>
+                  <use href="#mail-ice" transform="rotate(120)"/><use href="#mail-ice" transform="rotate(180)"/>
+                  <use href="#mail-ice" transform="rotate(240)"/><use href="#mail-ice" transform="rotate(300)"/>
+                  <circle r="3.2" fill="#9e2d19" stroke="#d4a653"/>
+                  <path d="M-106 0H-45L-39 -3.3L-33 0L-39 3.3L-45 0M106 0H45L39 -3.3L33 0L39 3.3L45 0" fill="none" stroke="#c79a54" stroke-width="1"/>
+                </g>
+                <g stroke="#b48445" stroke-width=".95" fill="none" opacity=".68">
+                  <path d="M122 76Q152 75 190 76H357M122 87H358M132 98H349M144 109H327M176 120H285" />
+                </g>
+              </g>
+              <path d="M66 55L226 170Q240 179 254 170L414 55V33L254 143Q240 151 226 143L66 33Z" fill="url(#mail-rim)"/>
+              <path d="M66 55L226 170Q240 179 254 170L414 55" fill="none" stroke="url(#mail-gold)" stroke-width="3.7"/>
+            </g>
             <g transform="translate(240 155)">
               <g class="mail-seal">
                 <path d="M-30 -6Q-27 -30 -6 -31Q2 -36 10 -31Q25 -29 31 -12Q35 -6 31 5Q32 24 13 28Q8 35 -8 31Q-24 32 -29 14Q-37 6 -30 -6Z" fill="url(#seal-wax)" stroke="#ad4736"/>
@@ -133,8 +171,11 @@
                 <circle r="3.6" fill="#ffd672"/>
               </g>
             </g>
+           </g>
           </g>
         </svg>
+        <canvas class="mail-dust" aria-hidden="true"></canvas>
+        </span>
         <span class="unseal-label">轻触拆信</span>
       </span>
     </button>
